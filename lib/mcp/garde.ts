@@ -1,4 +1,4 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { AuthInfo } from "@modelcontextprotocol/server";
 
 /* ------------------------------------------------------------------ *
@@ -102,11 +102,14 @@ export function analyser(texte: string): { suspect: boolean; motifs: string[] } 
  * Sans la clé, personne ne peut forger un lien qui afficherait un texte arbitraire
  * sur le domaine du musée (hameçonnage, usurpation de contenu).
  */
+// En développement seulement : clé aléatoire propre au processus, jamais une constante du code.
+const CLE_DEV = randomBytes(32).toString("base64url");
+
 export function cleSignature(): string | undefined {
   const cle = process.env.MCP_SECRET;
   if (cle && cle.length >= 32) return cle;
   if (process.env.NODE_ENV === "production") return undefined; // échec fermé : rien n'est signé ni accepté
-  return "cle-de-developpement-uniquement-jamais-en-production";
+  return CLE_DEV;
 }
 
 const b64 = (b: Buffer | string) => Buffer.from(b).toString("base64url");
@@ -144,6 +147,11 @@ export class Limiteur {
   ) {}
   autoriser(cle: string): boolean {
     const t = Date.now();
+    // Mémoire bornée : on purge les fenêtres expirées, et tout si un flot de clés persiste.
+    if (this.#appels.size > 5000) {
+      for (const [k, v] of this.#appels) if (v.every((x) => t - x >= this.fenetreMs)) this.#appels.delete(k);
+      if (this.#appels.size > 5000) this.#appels.clear();
+    }
     const recents = (this.#appels.get(cle) ?? []).filter((x) => t - x < this.fenetreMs);
     const ok = recents.length < this.max;
     if (ok) recents.push(t);

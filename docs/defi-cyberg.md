@@ -40,6 +40,7 @@ Référentiel : OWASP Top 10 pour les applications LLM 2025, en particulier LLM0
 |--------|--------|--------|
 | Une IA détournée expose un contenu chez un visiteur | Aucun tool n’écrit : seul le clic humain, dans le navigateur du visiteur, ajoute la création | `tests/mcp.test.ts` |
 | Lien forgé affichant un faux message sur le domaine (hameçonnage) | Signature HMAC SHA-256, expiration (30 min pour une création), identifiants revérifiés contre le catalogue | tests de falsification |
+| Se servir de `composer_visite` (ouvert à tous) comme d’un tampon officiel pour afficher un message signé | Le titre de visite ne garde que des mots du vocabulaire du musée, 4 au plus, sans chiffre | test « message arbitraire » |
 | Injection de prompt plantée dans la Réserve pour piéger une autre IA | Consignes et liens refusés, caractères invisibles et texte caché en tags Unicode retirés | tests d’injection |
 | L’IA présente une fiction comme un fait | Chaque réponse précise « archive réelle » ou « fiction prospective » | test dédié |
 | Abus, énumération | Entrées Zod strictes et bornées, limitation de débit, 401 sur jeton inconnu | tests de validation |
