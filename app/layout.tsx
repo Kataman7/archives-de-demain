@@ -35,6 +35,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <VitrineDialog />
         </MuseumState>
         <div className="grain" aria-hidden="true" />
+        {/* Défi Cyberg : publie les tools sans risque aux agents IA du navigateur (WebMCP). Sans effet ailleurs. */}
+        <script src="/api/mcp?webmcp-script" defer />
         <div className="cursor" aria-hidden="true">
           <span className="cursor-label" />
         </div>

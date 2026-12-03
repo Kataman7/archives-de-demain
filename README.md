@@ -56,3 +56,7 @@ Une salle inconnue renvoie `400`. Une vitrine inconnue renvoie `404`.
 | `app/globals.css` | Direction artistique |
 
 Les images des archives viennent de Wikimedia Commons, avec leur crédit dans chaque vitrine.
+
+## Défi Cyberg : une IA peut visiter le musée
+
+Le musée expose un serveur MCP sur `/api/mcp`. Pour le brancher sur Claude, ChatGPT, Copilot ou Cursor : [MCP.md](MCP.md). Analyse, sécurité et méthode DevSecOps : [docs/defi-cyberg.md](docs/defi-cyberg.md).
