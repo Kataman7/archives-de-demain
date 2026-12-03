@@ -78,8 +78,9 @@ function enregistrer(serveur: McpServer, o: Outil<z.ZodObject>) {
           erreur: true,
         });
       }
-      const ip = ctx.http?.req?.headers.get("x-real-ip") ?? ctx.http?.req?.headers.get("x-forwarded-for")?.split(",")[0];
-      const cle = identite.anonyme ? `ip:${ip?.trim() ?? "?"}` : identite.principal;
+      // x-real-ip est écrit par la plateforme (Vercel) et non par le client ; hors plateforme, clé commune.
+      const ip = ctx.http?.req?.headers.get("x-real-ip")?.trim();
+      const cle = identite.anonyme ? `ip:${ip && ip.length <= 45 ? ip : "inconnue"}` : identite.principal;
       if (!limiteurs[o.portee].autoriser(`${cle}:${o.portee}`)) {
         tracer("limite");
         return resultat({ texte: "Trop de demandes : réessayez dans une minute.", erreur: true });
@@ -125,6 +126,19 @@ const LEXIQUE: Record<RoomId, string> = {
   matiere: "physique chimie energie materiau atome batterie fusion lumiere industrie",
   planete: "climat environnement ecologie eau ocean foret biodiversite nature pollution recyclage",
 };
+
+/** Mots entiers du musée (catalogue, salles, lexique) : seuls autorisés dans un titre de visite signé. */
+const VOCABULAIRE = new Set(
+  sansAccents(
+    [
+      ...pieces.map((p) => `${p.title} ${p.text} ${p.complement}`),
+      ...rooms.map((r) => `${r.name} ${r.tagline} ${r.intro}`),
+      ...Object.values(LEXIQUE),
+    ].join(" "),
+  )
+    .split(/[^a-z0-9-]+/)
+    .filter((m) => m.length >= 3),
+);
 
 const texteLibre = (max: number) => z.string().trim().min(1).max(max);
 
@@ -231,7 +245,13 @@ export const composerVisite = outil({
       .sort((x, y) => x.year - y.year);
     if (choix.length === 0) return { texte: "Aucune pièce ne correspond à ces critères.", erreur: true };
 
-    const titre = propre ? `Visite : ${propre}` : "Visite libre";
+    // Le titre affiché sur le domaine du musée ne garde que des mots que le musée connaît :
+    // impossible d'obtenir une page signée qui afficherait un message arbitraire.
+    const connus = (propre ?? "")
+      .split(/\s+/)
+      .filter((m) => /^[\p{L}'’-]{3,20}$/u.test(m) && VOCABULAIRE.has(sansAccents(m.replace(/^\p{L}['’]/u, ""))))
+      .slice(0, 4);
+    const titre = connus.length ? `Visite : ${connus.join(" ")}` : "Visite libre";
     const url = lienVisite({ titre, ids: choix.map((p) => p.id), par: identite.principal });
     if (!url) return { texte: "La composition de visite n'est pas configurée sur ce serveur (MCP_SECRET).", erreur: true };
     return {

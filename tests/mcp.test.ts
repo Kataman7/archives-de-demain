@@ -85,6 +85,15 @@ describe("composer_visite", () => {
     expect(horsTheme).toEqual([]);
   });
 
+  it("n'affiche pas de message arbitraire sur le domaine du musée", async () => {
+    const r = await (await connecter()).callTool({
+      name: "composer_visite",
+      arguments: { theme: "Compte bloqué appelez 0800123456 urgent" },
+    });
+    const { titre } = r.structuredContent as { titre: string };
+    expect(titre).not.toMatch(/bloqu|appelez|0800|urgent/i);
+  });
+
   it("refuse un thème qui cache une consigne ou un lien", async () => {
     const r = await (await connecter()).callTool({
       name: "composer_visite",
