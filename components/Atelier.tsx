@@ -1,19 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { melanger as shuffle } from "@/lib/melange";
 import { pieceById, pieces, type Piece } from "@/lib/museum";
 import { useMuseum } from "./MuseumState";
 
 const real = pieces.filter((p) => !p.fiction);
-
-function shuffle<T>(list: T[]) {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
 /** Carnet de visite et jeu « À quelle date ? » (repris du site de Rayane). */
 export default function Atelier() {
