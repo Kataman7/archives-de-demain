@@ -1,71 +1,21 @@
 // @vitest-environment jsdom
-import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import MuseumState from "@/components/MuseumState";
+import { afterEach, describe, expect, it } from "vitest";
 import VitrineDialog from "@/components/VitrineDialog";
 import { guide, pieceById } from "@/lib/museum";
+import { agir, creerScene } from "./monter";
 
-/** Ce que jsdom n'implémente pas : simulé au plus simple, avant même l'import des composants. */
-vi.hoisted(() => {
-  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-  const dialogue = HTMLDialogElement.prototype as unknown as Record<string, unknown>;
-  dialogue.showModal ??= function (this: HTMLDialogElement) {
-    this.setAttribute("open", "");
-  };
-  dialogue.close ??= function (this: HTMLDialogElement) {
-    this.removeAttribute("open");
-  };
-  window.matchMedia ??= ((requete: string) => ({
-    matches: requete.includes("reduce"),
-    media: requete,
-    addEventListener() {},
-    removeEventListener() {},
-    addListener() {},
-    removeListener() {},
-  })) as unknown as typeof window.matchMedia;
-  globalThis.ResizeObserver ??= class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  } as unknown as typeof ResizeObserver;
-  window.scrollTo = () => undefined;
-});
+const scene = creerScene();
+afterEach(() => scene.demonter());
 
-let conteneur: HTMLDivElement;
-let racine: Root;
-
-beforeEach(() => {
-  conteneur = document.createElement("div");
-  document.body.append(conteneur);
-  racine = createRoot(conteneur);
-});
-
-afterEach(() => {
-  act(() => racine.unmount());
-  conteneur.remove();
-  history.replaceState(null, "", "/");
-});
-
-const monter = async (ancre: string) => {
+const monter = (ancre: string) => {
   history.replaceState(null, "", `/${ancre}`);
-  await act(async () => {
-    racine.render(
-      <MuseumState>
-        <VitrineDialog />
-      </MuseumState>,
-    );
-  });
+  return scene.monter(<VitrineDialog />);
 };
 
 const titre = () => document.querySelector("dialog h2")?.textContent ?? null;
 const lien = (texte: string) =>
   [...document.querySelectorAll<HTMLAnchorElement>("dialog .actions a")].find((a) => a.textContent?.includes(texte));
-const touche = async (key: string) => {
-  await act(async () => {
-    window.dispatchEvent(new KeyboardEvent("keydown", { key }));
-  });
-};
+const touche = (key: string) => agir(() => window.dispatchEvent(new KeyboardEvent("keydown", { key })));
 
 describe("vitrine ouverte par l'URL", () => {
   it("ouvre la première étape de la visite guidée, sans bouton Précédente", async () => {

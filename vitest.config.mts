@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.{ts,tsx}"],
+    setupFiles: ["tests/setup-navigateur.ts"],
     coverage: {
       provider: "v8",
       // LCOV : le format lu par SonarCloud. Tout le code source compte, testé ou non.
