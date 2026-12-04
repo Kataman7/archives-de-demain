@@ -571,7 +571,10 @@ export const creations: Creation[] = [
   },
 ];
 
-export const roomById = (id: RoomId) => rooms.find((r) => r.id === id)!;
+// Les salles sont fixes : un index évite de reparcourir la liste à chaque
+// rendu (roomById est appelé par la timeline, les cartels et les vitrines).
+const roomsById = new Map(rooms.map((r) => [r.id, r]));
+export const roomById = (id: RoomId) => roomsById.get(id)!;
 export const itemsSorted = [...items].sort((a, b) => a.year - b.year);
 export const itemsOf = (id: RoomId) => itemsSorted.filter((i) => i.room === id);
 export const creationsOf = (id: RoomId) => creations.filter((c) => c.room === id);
