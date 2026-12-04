@@ -71,3 +71,4 @@ jobs:
         with:
           advanced-security: ${{ !github.event.repository.private }}
           annotations: ${{ github.event.repository.private }}
+          config: .github/zizmor.yml
