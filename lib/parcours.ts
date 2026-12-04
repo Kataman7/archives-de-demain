@@ -1,4 +1,4 @@
-import { guide, type Piece, pieceById, pieces } from "./museum";
+import { guide, indexDePiece, type Piece, pieceById, pieces } from "./museum";
 
 /**
  * Navigation entre les vitrines par l'ancre de l'URL :
@@ -27,7 +27,7 @@ export function lireAncre(ancre: string): Route {
   }
   const m = /^#piece-([\w-]+)$/.exec(ancre);
   const piece = m ? pieceById(m[1]) : undefined;
-  return piece ? { piece, index: pieces.indexOf(piece), voyage: false } : null;
+  return piece ? { piece, index: indexDePiece(piece), voyage: false } : null;
 }
 
 /** Ancre de la vitrine n° index du parcours. */

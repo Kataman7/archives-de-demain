@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guide, pieces } from "@/lib/museum";
+import { guide, indexDePiece, pieceById, pieces } from "@/lib/museum";
 import {
   ancrePour,
   ancrePrecedente,
@@ -57,5 +57,19 @@ describe("navigation", () => {
     expect(ancrePrecedente(0, true)).toBeNull();
     expect(ancrePrecedente(2, true)).toBe("#etape-2");
     expect(ancrePrecedente(1, false)).toBe(`#piece-${pieces[0].id}`);
+  });
+});
+
+describe("catalogue indexé", () => {
+  it("retrouve une pièce par son id et sa position sans parcourir la liste", () => {
+    const piece = pieceById("webb");
+    expect(piece).toMatchObject({ id: "webb" });
+    expect(piece && indexDePiece(piece)).toBe(pieces.findIndex((p) => p.id === "webb"));
+    expect(pieceById("inconnue")).toBeUndefined();
+    expect(indexDePiece({ id: "inconnue" } as (typeof pieces)[number])).toBe(-1);
+  });
+
+  it("garde le catalogue non modifiable", () => {
+    expect(Object.isFrozen(pieces)).toBe(true);
   });
 });

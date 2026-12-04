@@ -642,7 +642,17 @@ export const pieces: Piece[] = [
       vitrine: vitrines[c.id],
     })),
 ];
-export const pieceById = (id: string) => pieces.find((p) => p.id === id);
+// Index construit une fois : la navigation par ancre cherche une pièce à chaque
+// changement de hash, inutile de reparcourir tout le catalogue à chaque fois.
+const indexPieces = new Map(pieces.map((piece, index) => [piece.id, index]));
+
+/** Position de la pièce dans le catalogue (ordre d’affichage), ou -1 si absente. */
+export const indexDePiece = (piece: Piece) => indexPieces.get(piece.id) ?? -1;
+
+export const pieceById = (id: string) => {
+  const index = indexPieces.get(id);
+  return index === undefined ? undefined : pieces[index];
+};
 
 /** Parcours conseillé : trois objets, une traversée. */
 export const guide = ["webb", "paris", "refuges"];
