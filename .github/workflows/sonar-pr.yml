@@ -1,0 +1,54 @@
+name: sonar-pr
+
+# Andon : aucune PR n'entre dans main si le Quality Gate SonarCloud est rouge.
+# L'usine Toyota analyse main après chaque fusion ; ce workflow analyse la PR AVANT la fusion,
+# avec exactement les mêmes paramètres que l'usine (aucune exclusion ajoutée par nous).
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonar-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    name: Quality Gate SonarCloud
+    # Le secret n'est pas transmis aux PR venant de forks : elles ne peuvent pas être analysées ici.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Installation figee
+        run: npm ci --no-audit --no-fund
+      - name: Tests avec couverture LCOV
+        run: npm test -- --coverage --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage
+      - name: Analyse SonarCloud et attente du Quality Gate
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+        with:
+          args: >
+            -Dsonar.organization=oeoeoedz
+            -Dsonar.projectKey=OEOEOEDZ_archives-de-demain
+            -Dsonar.sources=.
+            -Dsonar.exclusions=**/*.min.js,**/vendor/**,**/dist/**,**/node_modules/**,coverage-artifacts/**,**/dto/**,**/entity/**,**/model/**
+            -Dsonar.coverage.exclusions=**/*.test.*,**/*.spec.*,**/test/**,**/tests/**,coverage-artifacts/**,**/dto/**,**/entity/**,**/model/**
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=600
