@@ -1,0 +1,17 @@
+name: "TPS Challenge — Appel de l'usine qualité"
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: read
+jobs:
+  tps-challenge:
+    uses: Haingue/nuitdelinfo2026/.github/workflows/quality.yml@v1
+    with:
+      team-name: "Kernel Zombies"
+      identity-hash: "585c89009ba2d334b4da33ef195cd5d38aea69c9e6bc1d26f2e006852a397fa7"
+      sonar-org: "oeoeoedz"
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
