@@ -573,8 +573,22 @@ export const creations: Creation[] = [
 
 export const roomById = (id: RoomId) => rooms.find((r) => r.id === id)!;
 export const itemsSorted = [...items].sort((a, b) => a.year - b.year);
-export const itemsOf = (id: RoomId) => itemsSorted.filter((i) => i.room === id);
-export const creationsOf = (id: RoomId) => creations.filter((c) => c.room === id);
+// Les salles sont fixes : on regroupe une fois les objets et les créations,
+// au lieu de refiltrer tout le catalogue à chaque page de salle et d'accueil.
+const itemsParSalle = new Map<RoomId, Item[]>();
+for (const item of itemsSorted) {
+  const liste = itemsParSalle.get(item.room);
+  if (liste) liste.push(item);
+  else itemsParSalle.set(item.room, [item]);
+}
+const creationsParSalle = new Map<RoomId, Creation[]>();
+for (const creation of creations) {
+  const liste = creationsParSalle.get(creation.room);
+  if (liste) liste.push(creation);
+  else creationsParSalle.set(creation.room, [creation]);
+}
+export const itemsOf = (id: RoomId) => itemsParSalle.get(id) ?? [];
+export const creationsOf = (id: RoomId) => creationsParSalle.get(id) ?? [];
 export const YEARS = Array.from({ length: 21 }, (_, i) => 2006 + i);
 
 /* ——— Vitrines animées (scènes Canvas de Rayane) ——— */
