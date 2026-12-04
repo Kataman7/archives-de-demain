@@ -3,8 +3,10 @@ rules:
   unpinned-uses:
     config:
       policies:
-        # Workflow imposé par le défi Toyota « Développez façon TPS » : le fichier d'appel ne doit pas
-        # être modifié (intégrité vérifiée par hash). L'organisateur autorise explicitement cette exception.
-        "Haingue/nuitdelinfo2026/*": ref-pin
+        # Compte de l'organisateur du défi Toyota « Développez façon TPS ». Son fichier d'appel
+        # (appeler-tps-challenge.yml) référence quality.yml@v1 et ne doit pas être modifié : intégrité
+        # vérifiée par hash. Seul usage de ce compte dans nos workflows. (Un motif plus précis,
+        # « Haingue/nuitdelinfo2026/... », n'est pas reconnu par zizmor 1.30 pour un workflow réutilisable.)
+        "Haingue/*": ref-pin
         # Tout le reste, y compris les actions officielles de GitHub, doit être épinglé par empreinte SHA.
         "*": hash-pin
