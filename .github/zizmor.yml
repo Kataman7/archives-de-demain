@@ -1,12 +1,13 @@
 # Configuration de zizmor (audit de sécurité des workflows GitHub Actions).
 rules:
   unpinned-uses:
+    # Une seule exception, sur une seule ligne : l'appel `uses: Haingue/nuitdelinfo2026/...@v1` du fichier
+    # imposé par le défi Toyota « Développez façon TPS ». Ce fichier ne peut pas être modifié (intégrité
+    # vérifiée par hash) : sa ligne 11 ne bouge donc jamais. Les motifs par dépôt ou par chemin ne sont pas
+    # reconnus par zizmor 1.30 pour un workflow réutilisable (testé), d'où cette exception à la ligne.
+    ignore:
+      - appeler-tps-challenge.yml:11
     config:
       policies:
-        # Compte de l'organisateur du défi Toyota « Développez façon TPS ». Son fichier d'appel
-        # (appeler-tps-challenge.yml) référence quality.yml@v1 et ne doit pas être modifié : intégrité
-        # vérifiée par hash. Seul usage de ce compte dans nos workflows. (Un motif plus précis,
-        # « Haingue/nuitdelinfo2026/... », n'est pas reconnu par zizmor 1.30 pour un workflow réutilisable.)
-        "Haingue/*": ref-pin
         # Tout le reste, y compris les actions officielles de GitHub, doit être épinglé par empreinte SHA.
         "*": hash-pin
