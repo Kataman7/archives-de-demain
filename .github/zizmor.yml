@@ -1,0 +1,10 @@
+# Configuration de zizmor (audit de sécurité des workflows GitHub Actions).
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # Workflow imposé par le défi Toyota « Développez façon TPS » : le fichier d'appel ne doit pas
+        # être modifié (intégrité vérifiée par hash). L'organisateur autorise explicitement cette exception.
+        "Haingue/nuitdelinfo2026/*": ref-pin
+        # Tout le reste, y compris les actions officielles de GitHub, doit être épinglé par empreinte SHA.
+        "*": hash-pin
