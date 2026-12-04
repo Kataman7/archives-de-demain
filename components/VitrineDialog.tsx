@@ -2,30 +2,14 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { guide, pieceById, pieces, roomById, type Piece } from "@/lib/museum";
+import { roomById } from "@/lib/museum";
+import { ancrePrecedente, ancreSuivante, lireAncre as parse, longueurParcours, type Route } from "@/lib/parcours";
 import { clamp, paintScene } from "@/lib/scenes";
 import { getLenis } from "@/lib/lenis";
 import { useMuseum } from "./MuseumState";
 import PieceArt from "./PieceArt";
 
-type Route = { piece: Piece; index: number; voyage: boolean } | { exit: true } | null;
-
 const DURATION = 4500;
-
-function parse(hash: string): Route {
-  if (hash === "#transmission") return { exit: true };
-  const step = /^#etape-([1-3])$/.exec(hash);
-  if (step) {
-    const index = Number(step[1]) - 1;
-    const piece = pieceById(guide[index]);
-    return piece ? { piece, index, voyage: true } : null;
-  }
-  const m = /^#piece-([\w-]+)$/.exec(hash);
-  const piece = m ? pieceById(m[1]) : undefined;
-  return piece ? { piece, index: pieces.indexOf(piece), voyage: false } : null;
-}
-
-const hashFor = (index: number, voyage: boolean) => (voyage ? `#etape-${index + 1}` : `#piece-${pieces[index].id}`);
 
 /**
  * Vitrine ouverte en grand (reprise du site de Rayane) : scène animée avec tête de lecture, cartel, carnet,
@@ -146,16 +130,16 @@ export default function VitrineDialog() {
   // Flèches du clavier
   useEffect(() => {
     if (!route || !("piece" in route)) return;
-    const len = route.voyage ? guide.length : pieces.length;
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).tagName === "INPUT") return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        go(route.index === len - 1 ? "#transmission" : hashFor(route.index + 1, route.voyage));
+        go(ancreSuivante(route.index, route.voyage));
       }
-      if (e.key === "ArrowLeft" && route.index > 0) {
+      const precedente = ancrePrecedente(route.index, route.voyage);
+      if (e.key === "ArrowLeft" && precedente) {
         e.preventDefault();
-        go(hashFor(route.index - 1, route.voyage));
+        go(precedente);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -167,7 +151,7 @@ export default function VitrineDialog() {
   const isSaved = piece ? saved.includes(piece.id) : false;
   const voyage = route && "piece" in route && route.voyage;
   const index = route && "piece" in route ? route.index : 0;
-  const len = voyage ? guide.length : pieces.length;
+  const len = longueurParcours(!!voyage);
 
   return (
     <dialog
@@ -272,11 +256,11 @@ export default function VitrineDialog() {
               </p>
               <nav className="actions" aria-label="Navigation entre les vitrines">
                 {index > 0 && (
-                  <a className="button" href={hashFor(index - 1, !!voyage)}>
+                  <a className="button" href={ancrePrecedente(index, !!voyage) ?? undefined}>
                     Précédente
                   </a>
                 )}
-                <a className="button primary" href={index === len - 1 ? "#transmission" : hashFor(index + 1, !!voyage)}>
+                <a className="button primary" href={ancreSuivante(index, !!voyage)}>
                   {index === len - 1 ? "Transmettre un souvenir" : voyage ? "Étape suivante" : "Vitrine suivante"}
                 </a>
               </nav>
