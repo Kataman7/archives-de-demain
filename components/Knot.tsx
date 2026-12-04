@@ -76,7 +76,7 @@ export default function Knot() {
   return (
     <figure className="sculpture" ref={wrap}>
       <div className="sculpture-viewport">
-        <canvas ref={ref} aria-hidden="true" />
+        <canvas ref={ref} aria-hidden="true" tabIndex={-1} />
         <span className="scanner-label" aria-hidden="true" />
       </div>
       <figcaption className="mono">Hall · Le nœud de mémoire</figcaption>
