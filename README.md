@@ -4,6 +4,20 @@ Le musée de l’innovation scientifique et technologique, de **2006 à 2046**, 
 
 Cette version réunit le site de Rayane (direction artistique, nœud de mémoire, vitrines animées, carnet, défi, API) et celui de Georges (plan interactif, cinq portes, frise, faille temporelle, réserve 2046).
 
+## Méthode TPS (défi Toyota « Développez façon TPS »)
+
+Ce dépôt est notre ligne de production, inscrite et évaluée en continu par [l'usine qualité Toyota](https://haingue.github.io/nuitdelinfo2026/). Les preuves, en un clic :
+
+| Principe | Preuve |
+|----------|--------|
+| **Jidoka**, la ligne s'arrête au premier défaut | `main` protégée : PR obligatoire, aucun push direct ni force push, deux contrôles exigés avant toute fusion ([`ci.yml`](.github/workflows/ci.yml) et [`sonar-pr.yml`](.github/workflows/sonar-pr.yml)) |
+| **Andon**, le défaut se voit tout de suite | La [PR #6](https://github.com/OEOEOEDZ/archives-de-demain/pull/6) a été bloquée par le Quality Gate (nouveau code couvert à 75,5 % au lieu de 80 %), puis corrigée à la cause avec des tests d'interaction |
+| **Poka-yoke**, l'erreur rendue impossible | Actions épinglées par SHA ([`zizmor.yml`](.github/zizmor.yml)), installation npm sans scripts et sans version de moins de 7 jours ([`.npmrc`](.npmrc)) |
+| **Kaizen**, mieux un peu, souvent, mesuré | Couverture de 14 % à plus de 70 %, issues SonarCloud de 5 à 0, chaque étape dans une PR courte : voir le [journal](docs/tps.md#journal-kaizen) |
+| **Genchi genbutsu**, aller voir sur place | Une suggestion SonarCloud (S7767) refusée car elle aurait cassé le générateur des visuels : la preuve par valeurs de référence est dans [`tests/prng.test.ts`](tests/prng.test.ts) |
+
+Méthode complète : [`docs/tps.md`](docs/tps.md).
+
 ## Lancer le musée
 
 Avec Node.js 20 ou plus récent :
