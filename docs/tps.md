@@ -46,3 +46,18 @@ Les commits arrivent sur `main` à un rythme stable, par petits lots d'une heure
 ## Genchi genbutsu : aller voir sur place
 
 Nous ne déclarons rien de vérifié sans l'avoir observé : chaque page modifiée est ouverte dans un navigateur sur le build de production, et chaque refactorisation de la navigation est rejouée (clic, flèches du clavier) avant d'être poussée.
+
+## Journal Kaizen
+
+Chaque ligne est une PR fusionnée seulement quand la ligne entière était verte. Heures en UTC, nuit du 3 au 4 décembre 2026.
+
+| Heure | PR | Amélioration | Mesure avant | Mesure après |
+|-------|----|--------------|--------------|--------------|
+| 00:36 | [#1](https://github.com/OEOEOEDZ/archives-de-demain/pull/1) | Rapport LCOV, tests de l'API, des scènes canvas et du rendu des pages | couverture 14 % | 67 %, 62 tests |
+| 00:41 | [#2](https://github.com/OEOEOEDZ/archives-de-demain/pull/2) | Mélange du quiz sur le générateur cryptographique | `Math.random()` (S2245) | Web Crypto, testé à 100 % |
+| 01:29 | [#3](https://github.com/OEOEOEDZ/archives-de-demain/pull/3) | Fichier d'appel de l'usine Toyota, exception zizmor limitée à sa seule ligne imposée | hors usine | 1er run 6/6 vert |
+| 01:40 | [#4](https://github.com/OEOEOEDZ/archives-de-demain/pull/4) | Quality Gate SonarCloud analysé sur chaque PR, contrôle obligatoire de `main` | gate vu après fusion | gate exigé avant fusion |
+| 01:46 | [#5](https://github.com/OEOEOEDZ/archives-de-demain/pull/5) | Accessibilité des canvas, générateur des visuels extrait et prouvé identique | 4 issues SonarCloud | 0 issue |
+| 02:29 | [#6](https://github.com/OEOEOEDZ/archives-de-demain/pull/6) | Navigation entre vitrines extraite dans `lib/parcours.ts`, tests d'interaction au clavier | gate de PR rouge (nouveau code 75,5 %) | gate vert, 105 tests, couverture 73 % |
+
+Ce que la nuit nous a appris : la PR #6 a été arrêtée par notre propre andon. Nous n'avons ni contourné ni assoupli la règle ; nous avons écrit les tests qui manquaient, et la ligne est repartie.
